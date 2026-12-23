@@ -3,6 +3,7 @@
 **शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Panchangam, Muhurta & Classical Sanskrit Sankalpa PWA**
 
 [![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-D84315?style=for-the-badge)](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
+[![License: GNU AGPLv3](https://img.shields.io/badge/License-GNU_AGPLv3-1E3A8A?style=for-the-badge)](./LICENSE)
 [![Offline First](https://img.shields.io/badge/PWA-100%25_Offline-2E7D32?style=for-the-badge)](#privacy--offline-architecture)
 [![Languages](https://img.shields.io/badge/UI-हिन्दी_%7C_English_%7C_संस्कृतम्-6A1B9A?style=for-the-badge)](#trilingual-support)
 
@@ -69,6 +70,24 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000` in your browser.
+
+---
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (GNU AGPLv3)** — see the [LICENSE](./LICENSE) file for the full text.
+
+Under the GNU AGPLv3, you are free to use, study, share, and modify this software, provided that derivative works and modified versions made available over a network are also distributed under the same GNU AGPLv3 license with full corresponding source code.
+
+## Trademark Notice
+
+**Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge (`favicon.svg`) are trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
+
+While the source code is licensed under the GNU AGPLv3, that license does **not** grant permission to use the **Shriradhakrishnasharnam Informatics** name, any **Shri** product name, or the **श्री** favicon/emblem to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission.
+
+## Contributing & CLA
+
+Contributions (bug fixes, astronomical refinements, documentation, and Hindi / English / Classical Sanskrit localizations) are welcome. By submitting a Pull Request or any other contribution to this repository, you agree to the organization's **[Contributor License Agreement (`CLA.md`)](https://github.com/Shriradhakrishnasharnam-Informatics/.github/blob/main/CLA.md)**.
 
 ---
 

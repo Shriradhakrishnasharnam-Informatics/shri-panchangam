@@ -1,3 +1,11 @@
+/*
+ * Shriradhakrishnasharnam Informatics — Shri Software Ecosystem
+ * Copyright (C) 2026 B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+ */
+
 /* Shri Panchangam — High-Resolution HTML5 Canvas Share Card Generator
  * Produces WhatsApp-ready PNG cards (1080x1350 portrait / 1080x1080 square)
  * Footer: Shri Panchangam • Shriradhakrishnasharnam Informatics

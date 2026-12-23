@@ -1,3 +1,11 @@
+/*
+ * Shriradhakrishnasharnam Informatics — Shri Software Ecosystem
+ * Copyright (C) 2026 B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+ */
+
 /* Shri Panchangam — IndexedDB Local Storage (SRK_Panchangam_DB)
  * Personal Vrat & Sankalpa notes + 1-tap JSON Export/Import Backup.
  * 100% local, zero cloud, zero tracking.
