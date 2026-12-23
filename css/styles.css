@@ -1260,6 +1260,17 @@ a {
   margin-top: 6px;
 }
 
+.footer-link {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.footer-link:hover {
+  color: var(--accent);
+}
+
 /* ============ TOAST ============ */
 .toast {
   position: fixed;

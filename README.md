@@ -73,24 +73,27 @@ Then open `http://localhost:8000` in your browser.
 
 ---
 
-## License
+## License & Dual-Licensing
 
-This project is licensed under the **GNU Affero General Public License v3.0 (GNU AGPLv3)** — see the [LICENSE](./LICENSE) file for the full text.
+This project is licensed under the **GNU Affero General Public License v3.0 or later (GNU AGPLv3)** — see [LICENSE](./LICENSE) for the full verbatim license text and [NOTICE.md](./NOTICE.md) (also available as plain-text [NOTICE](./NOTICE)) for the complete 5-part legal, trademark, dual-licensing, and CLA notice.
 
-Under the GNU AGPLv3, you are free to use, study, share, and modify this software, provided that derivative works and modified versions made available over a network are also distributed under the same GNU AGPLv3 license with full corresponding source code.
+Under the GNU AGPLv3, you are free to use, study, share, and modify this software, provided that derivative works and modified versions made available over a network are also distributed under the same GNU AGPLv3 license with full Corresponding Source.
 
-## Trademark Notice
+**Commercial Dual-Licensing:** Organizations or individuals wishing to use, embed, or distribute this software in closed-source, proprietary, or commercially monetized products without complying with GNU AGPLv3 copyleft obligations must obtain a separate written commercial license from **Shriradhakrishnasharnam Informatics**.
 
-**Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge (`favicon.svg`) are trademarks and brand identifiers of **Shriradhakrishnasharnam Informatics**.
+## Trademark Notice (AGPLv3 Section 7(e))
 
-While the source code is licensed under the GNU AGPLv3, that license does **not** grant permission to use the **Shriradhakrishnasharnam Informatics** name, any **Shri** product name, or the **श्री** favicon/emblem to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission.
+Pursuant to **Section 7(e)** of the GNU Affero General Public License v3.0, **Shriradhakrishnasharnam Informatics**, **Shri Panchangam** (**श्री पञ्चाङ्गम्**), all other **Shri** ecosystem product names (including *Shri Pratispardha*, *Shri Karyalaya*, *Shri Vittam*, *Shri Aarogyam*, *Shri Anveshaka*, and *Shri Sarvam*), and the **श्री** favicon/emblem badge ([`favicon.svg`](./favicon.svg)) remain the exclusive trademarks and brand identifiers of **B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics**.
+
+While the source code is licensed under GNU AGPLv3, that license does **not** grant permission to use these names or visual brand assets to endorse, rebrand, or imply official affiliation with forked, modified, or derivative versions without prior written permission. See [NOTICE.md](./NOTICE.md) for details.
 
 ## Contributing & CLA
 
-Contributions (bug fixes, astronomical refinements, documentation, and Hindi / English / Classical Sanskrit localizations) are welcome. By submitting a Pull Request or any other contribution to this repository, you agree to the organization's **[Contributor License Agreement (`CLA.md`)](https://github.com/Shriradhakrishnasharnam-Informatics/.github/blob/main/CLA.md)**.
+Contributions (bug fixes, astronomical refinements, documentation, and Hindi / English / Classical Sanskrit localizations) are welcome. By submitting a Pull Request or any other contribution to this repository, you agree to the organization's **[Contributor License Agreement (`CLA.md`)](https://github.com/Shriradhakrishnasharnam-Informatics/.github/blob/main/CLA.md)** in the [Shriradhakrishnasharnam-Informatics/.github](https://github.com/Shriradhakrishnasharnam-Informatics/.github) repository.
 
 ---
 
 * **English:** A Shriradhakrishnasharnam Informatics Initiative
 * **हिन्दी:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम
 * **संस्कृतम्:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स इत्यस्य उपक्रमः
+* **Source Code:** [Source Code (GNU AGPLv3)](https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam)

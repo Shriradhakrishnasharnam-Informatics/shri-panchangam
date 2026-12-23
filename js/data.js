@@ -648,7 +648,10 @@
       closeBtn: 'बन्द करें',
       liveUrlLabel: 'लाइव वेबसाइट:',
       privacyBadge: 'शून्य विज्ञापन • शून्य ट्रैकर • १००% निजी',
-      footerOfflineNote: 'संपूर्ण गणना ऑफ़लाइन एवं निजी'
+      footerOfflineNote: 'संपूर्ण गणना ऑफ़लाइन एवं निजी',
+      footerSourceLink: 'स्रोत कोड (GNU AGPLv3)',
+      licenseLinkLabel: 'GNU AGPLv3 लाइसेंस (LICENSE)',
+      noticeLinkLabel: 'ट्रेडमार्क व कानूनी सूचना (NOTICE.md)'
     },
     en: {
       appTitle: 'Shri Panchangam',
@@ -837,7 +840,10 @@
       closeBtn: 'Close',
       liveUrlLabel: 'Live App URL:',
       privacyBadge: 'Zero Ads • Zero Trackers • 100% Local',
-      footerOfflineNote: 'Computed offline & privately'
+      footerOfflineNote: 'Computed offline & privately',
+      footerSourceLink: 'Source Code (GNU AGPLv3)',
+      licenseLinkLabel: 'GNU AGPLv3 License (LICENSE)',
+      noticeLinkLabel: 'Legal & Trademark Notice (NOTICE.md)'
     },
     sa: {
       appTitle: 'श्रीपञ्चाङ्गम्',
@@ -1026,7 +1032,10 @@
       closeBtn: 'पिधीयताम्',
       liveUrlLabel: 'जालपुटम्:',
       privacyBadge: 'विज्ञापनरहितम् • अनुसरणरहितम् • पूर्णतः निजी',
-      footerOfflineNote: 'सर्वा गणना अन्तर्जालरहिता निजा च'
+      footerOfflineNote: 'सर्वा गणना अन्तर्जालरहिता निजा च',
+      footerSourceLink: 'मूलसङ्केतः (GNU AGPLv3)',
+      licenseLinkLabel: 'GNU AGPLv3 अनुज्ञापत्रम् (LICENSE)',
+      noticeLinkLabel: 'व्यापारचिह्न–विधिकसूचना (NOTICE.md)'
     }
   };
 

@@ -6,13 +6,13 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-/* Shri Panchangam — Offline-First Service Worker (v1.0.2)
+/* Shri Panchangam — Offline-First Service Worker (v1.0.3)
  * Relative paths (./) for GitHub Pages subpath deployment.
  * A Shriradhakrishnasharnam Informatics Initiative
  */
 'use strict';
 
-const CACHE_VERSION = 'shri-panchangam-v1.0.2';
+const CACHE_VERSION = 'shri-panchangam-v1.0.3';
 const FONT_CACHE = 'shri-panchangam-fonts-v1';
 
 const APP_SHELL = [
