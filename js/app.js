@@ -25,12 +25,14 @@
   const LS_CITY = 'srk_panchang_city';
   const LS_CONV = 'srk_panchang_convention';
   const LS_SANK = 'srk_panchang_sankalpa_prefs';
+  const LS_TIMEFMT = 'srk_panchang_timefmt';
 
   // Application state
   const nowInit = new Date();
   const state = {
     lang: loadLang(),
     theme: document.documentElement.getAttribute('data-theme') || 'light',
+    use24h: localStorage.getItem(LS_TIMEFMT) === '24',
     tab: 'dashboard',
     date: { year: nowInit.getFullYear(), month: nowInit.getMonth(), day: nowInit.getDate() },
     city: loadCity(),
@@ -204,6 +206,20 @@
       if (k) el.textContent = t(k);
     });
 
+    // Upgrade & Shri Sadhana data-u-i18n elements
+    const uPack = (window.SP.SadhanaData && window.SP.SadhanaData.UPGRADES_I18N[state.lang]) || {};
+    document.querySelectorAll('[data-u-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-u-i18n');
+      if (k && uPack[k] !== undefined) el.textContent = uPack[k];
+    });
+
+    const f12 = document.getElementById('fmt12Btn');
+    const f24 = document.getElementById('fmt24Btn');
+    if (f12 && f24) {
+      f12.setAttribute('aria-pressed', !state.use24h ? 'true' : 'false');
+      f24.setAttribute('aria-pressed', state.use24h ? 'true' : 'false');
+    }
+
     // Sync edit/save button label
     document.getElementById('saveNoteBtn').textContent = state.editingNoteId ? t('updateNoteBtn') : t('saveNoteBtn');
 
@@ -211,11 +227,20 @@
     updateSWStatusLabel();
   }
 
+  function uT(key) {
+    const u = window.SP.SadhanaData && window.SP.SadhanaData.UPGRADES_I18N[state.lang];
+    return (u && u[key]) ? u[key] : key;
+  }
+
   // ============ RENDER: DASHBOARD ============
   function renderDashboard() {
     const p = state.cachedPanchang;
     const tz = state.city.tz;
     const tzSign = tz >= 0 ? '+' : '';
+    const use24h = state.use24h;
+    const shortM = N.gregMonthsShort[state.lang];
+    const devaFn = state.lang === 'en' ? null : D.toDevaNum;
+    const fmtDT = (ms) => A.formatDateTimeInTZ(ms, tz, use24h, shortM, devaFn);
 
     document.getElementById('datePickerInput').value = isoDate(p.date);
     document.getElementById('dashDateHeading').textContent = `${N.vara[state.lang][p.weekday]}, ${formatGregDate(p.date)}`;
@@ -252,26 +277,47 @@
     // Bhadra banner
     document.getElementById('bhadraBanner').hidden = !p.hasBhadra;
 
-    // 5-Limb Core Panchang Cards
-    const tithiName = getTithiDisplay(p.tithi.idx);
-    const pakshaName = N.paksha[state.lang][p.tithi.paksha];
-    const tithiEnd = A.formatEndTimeWithDay(p.tithi.endMs, p.date, tz, t('nextDayShort'));
-    const nextTithiName = `${N.paksha[state.lang][p.tithi.nextIdx < 15 ? 0 : 1]} ${getTithiDisplay(p.tithi.nextIdx)}`;
-    const tithiPct = Math.round(p.tithi.progress * 100);
+    // 5-Limb Core Panchang Cards (with exact Start & End Date/Time + Live Tithi Progress + Kshaya/Vriddhi)
+    const nowMs = Date.now();
+    const viewingToday = isViewingToday();
+    const liveTithi = viewingToday ? A.getTithiStateAtMs(nowMs) : null;
+
+    const dispTithiIdx = liveTithi ? liveTithi.idx : p.tithi.idx;
+    const tithiName = getTithiDisplay(dispTithiIdx);
+    const pakshaName = N.paksha[state.lang][dispTithiIdx < 15 ? 0 : 1];
+    const tithiStartDT = fmtDT(liveTithi ? liveTithi.startMs : p.tithi.startMs);
+    const tithiEndDT = fmtDT(liveTithi ? liveTithi.endMs : p.tithi.endMs);
+    const nextTithiIdx = (dispTithiIdx + 1) % 30;
+    const nextTithiName = `${N.paksha[state.lang][nextTithiIdx < 15 ? 0 : 1]} ${getTithiDisplay(nextTithiIdx)}`;
+    const tithiPct = Math.round((liveTithi ? liveTithi.progress : p.tithi.progress) * 100);
+
+    const tithiExtraBadges = [];
+    if (p.tithi.status === 'kshaya') {
+      const kName = p.tithi.kshayaIdx !== null ? getTithiDisplay(p.tithi.kshayaIdx) : '';
+      tithiExtraBadges.push(`<span class="tithi-kv-badge">▲ ${escapeHtml(uT('kshayaBadge'))}${kName ? ': ' + escapeHtml(kName) : ''}</span>`);
+    } else if (p.tithi.status === 'vriddhi') {
+      tithiExtraBadges.push(`<span class="tithi-kv-badge">● ${escapeHtml(uT('vriddhiBadge'))}</span>`);
+    }
+    if (p.sankranti && p.sankranti.isToday) {
+      tithiExtraBadges.push(`<span class="tithi-kv-badge">☀ ${escapeHtml(uT('sankrantiBadge'))}: ${escapeHtml(N.rashi[state.lang][p.sankranti.toRashiIdx])} (${escapeHtml(A.formatTimeInTZ(p.sankranti.ms, tz, use24h))})</span>`);
+    }
 
     const nakName = N.nakshatra[state.lang][p.nakshatra.idx];
-    const nakEnd = A.formatEndTimeWithDay(p.nakshatra.endMs, p.date, tz, t('nextDayShort'));
+    const nakStartDT = fmtDT(p.nakshatra.startMs);
+    const nakEndDT = fmtDT(p.nakshatra.endMs);
     const nextNakName = N.nakshatra[state.lang][p.nakshatra.nextIdx];
     const nakPct = Math.round(p.nakshatra.progress * 100);
 
     const yogaName = N.yoga[state.lang][p.yoga.idx];
-    const yogaEnd = A.formatEndTimeWithDay(p.yoga.endMs, p.date, tz, t('nextDayShort'));
+    const yogaStartDT = fmtDT(p.yoga.startMs);
+    const yogaEndDT = fmtDT(p.yoga.endMs);
     const nextYogaName = N.yoga[state.lang][p.yoga.nextIdx];
 
     const kar1Name = N.karana[state.lang][p.karana.idx];
-    const kar1End = A.formatEndTimeWithDay(p.karana.endMs, p.date, tz, t('nextDayShort'));
+    const kar1StartDT = fmtDT(p.karana.startMs);
+    const kar1EndDT = fmtDT(p.karana.endMs);
     const kar2Name = N.karana[state.lang][p.karana.nextIdx];
-    const kar2End = A.formatEndTimeWithDay(p.karana.nextEndMs, p.date, tz, t('nextDayShort'));
+    const kar2EndDT = fmtDT(p.karana.nextEndMs);
 
     document.getElementById('corePanchangGrid').innerHTML = `
       <article class="limb-card">
@@ -281,35 +327,49 @@
         <div class="limb-next">${t('moonRashi')}: ${escapeHtml(N.rashi[state.lang][p.moonRashiIdx])}</div>
       </article>
       <article class="limb-card highlight">
-        <div class="limb-label">2. ${t('tithi')}</div>
+        <div class="limb-label">2. ${t('tithi')} ${viewingToday ? `<span class="status-tag">${t('nowBadge')}</span>` : ''}</div>
         <div class="limb-value">${escapeHtml(pakshaName)} ${escapeHtml(tithiName)}</div>
-        <div class="limb-sub">${t('until')}: ${escapeHtml(tithiEnd)} (${locNum(tithiPct)}%)</div>
+        ${tithiExtraBadges.length ? `<div class="tithi-badge-row">${tithiExtraBadges.join('')}</div>` : ''}
+        <div class="limb-times-box">
+          <span><strong>${escapeHtml(uT('startsAt'))}:</strong> ${escapeHtml(tithiStartDT)}</span>
+          <span><strong>${escapeHtml(uT('endsLabel'))}:</strong> ${escapeHtml(tithiEndDT)}</span>
+        </div>
+        <div class="limb-sub">${escapeHtml(uT('liveProgress'))}: ${locNum(tithiPct)}%</div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${tithiPct}%"></div></div>
         <div class="limb-next">${t('then')}: ${escapeHtml(nextTithiName)}</div>
       </article>
       <article class="limb-card highlight">
         <div class="limb-label">3. ${t('nakshatra')}</div>
-        <div class="limb-value">${escapeHtml(nakName)}</div>
-        <div class="limb-sub">${t('pada')} ${locNum(p.nakshatra.pada)} • ${t('until')}: ${escapeHtml(nakEnd)}</div>
+        <div class="limb-value">${escapeHtml(nakName)} (${t('pada')} ${locNum(p.nakshatra.pada)})</div>
+        <div class="limb-times-box">
+          <span><strong>${escapeHtml(uT('startsAt'))}:</strong> ${escapeHtml(nakStartDT)}</span>
+          <span><strong>${escapeHtml(uT('endsLabel'))}:</strong> ${escapeHtml(nakEndDT)}</span>
+        </div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${nakPct}%"></div></div>
         <div class="limb-next">${t('then')}: ${escapeHtml(nextNakName)}</div>
       </article>
       <article class="limb-card">
         <div class="limb-label">4. ${t('yoga')}</div>
         <div class="limb-value">${escapeHtml(yogaName)}</div>
-        <div class="limb-sub">${t('until')}: ${escapeHtml(yogaEnd)}</div>
+        <div class="limb-times-box">
+          <span><strong>${escapeHtml(uT('startsAt'))}:</strong> ${escapeHtml(yogaStartDT)}</span>
+          <span><strong>${escapeHtml(uT('endsLabel'))}:</strong> ${escapeHtml(yogaEndDT)}</span>
+        </div>
         <div class="limb-next">${t('then')}: ${escapeHtml(nextYogaName)}</div>
       </article>
       <article class="limb-card">
         <div class="limb-label">5. ${t('karana')}</div>
         <div class="limb-value">${escapeHtml(kar1Name)}</div>
-        <div class="limb-sub">${t('until')}: ${escapeHtml(kar1End)}</div>
-        <div class="limb-next">${t('then')}: ${escapeHtml(kar2Name)} (${escapeHtml(kar2End)})</div>
+        <div class="limb-times-box">
+          <span><strong>${escapeHtml(uT('startsAt'))}:</strong> ${escapeHtml(kar1StartDT)}</span>
+          <span><strong>${escapeHtml(uT('endsLabel'))}:</strong> ${escapeHtml(kar1EndDT)}</span>
+        </div>
+        <div class="limb-next">${t('then')}: ${escapeHtml(kar2Name)} (${escapeHtml(kar2EndDT)})</div>
       </article>
     `;
 
     // Sun & Muhurta windows
-    const fmt = (ms) => A.formatTimeInTZ(ms, tz);
+    const fmt = (ms) => A.formatTimeInTZ(ms, tz, use24h);
     const abhijitClass = p.abhijit.isWednesday ? 'warn' : 'good';
     const abhijitTag = p.abhijit.isWednesday ? `▲ ${t('cautionTag')}` : `✓ ${t('auspiciousTag')}`;
     document.getElementById('sunMuhurtaGrid').innerHTML = `
@@ -343,12 +403,11 @@
     `;
 
     // Day & Night Choghadiya
-    const nowMs = Date.now();
     const renderChog = (list, elId) => {
       document.getElementById(elId).innerHTML = list.map((slot) => {
         const q = N.chogQuality[slot.chogIdx];
         const icon = q.code === 'best' ? '★' : (q.code === 'good' ? '✓' : (q.code === 'bad' ? '✕' : '◐'));
-        const isNow = isViewingToday() && nowMs >= slot.startMs && nowMs < slot.endMs;
+        const isNow = viewingToday && nowMs >= slot.startMs && nowMs < slot.endMs;
         return `
           <div class="chog-row q-${q.code} ${isNow ? 'is-now' : ''}">
             <div class="chog-left">
@@ -362,12 +421,21 @@
     };
     renderChog(p.dayChoghadiya, 'dayChogList');
     renderChog(p.nightChoghadiya, 'nightChogList');
+
+    // Render upgraded Dashboard cards (Vrat banner, Grahan banner, Kshaur card, Grahan section, Weather card)
+    if (window.SP.UpgradesUI) {
+      window.SP.UpgradesUI.renderAllDashboardUpgrades();
+    }
   }
 
   // ============ RENDER: MUHURTA & 60-DAY VRAT RADAR ============
   function renderMuhurtaTab() {
     const p = state.cachedPanchang;
-    const evals = A.evaluateMuhurtas(p);
+    const lastKshaur = window.SP.SadhanaDB ? window.SP.SadhanaDB.getLastKshaurDate() : '';
+    const evals = A.evaluateMuhurtas(p, {
+      lastKshaurDate: lastKshaur,
+      nowMs: isViewingToday() ? Date.now() : undefined
+    });
     document.getElementById('muhurtaDateChip').textContent = `${N.vara[state.lang][p.weekday]}, ${formatGregDate(p.date)}`;
 
     const q = state.guideQuery.trim().toLowerCase();
@@ -377,6 +445,7 @@
       return hay.includes(q);
     });
 
+    const uPack = (window.SP.SadhanaData && window.SP.SadhanaData.UPGRADES_I18N[state.lang]) || {};
     const grid = document.getElementById('muhurtaGuideGrid');
     if (items.length === 0) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">${escapeHtml(t('noGuideMatches'))}</div>`;
@@ -385,7 +454,7 @@
         const ev = evals[g.id] || { status: 'neutral', reasons: [] };
         const badgeIcon = ev.status === 'good' ? '✓' : (ev.status === 'avoid' ? '✕' : '◐');
         const badgeText = ev.status === 'good' ? t('statusGood') : (ev.status === 'avoid' ? t('statusAvoid') : t('statusNeutral'));
-        const reasonStr = ev.reasons.map((r) => (D.REASON_TEXT[r] ? D.REASON_TEXT[r][state.lang] : r)).join(' • ');
+        const reasonStr = ev.reasons.map((r) => (uPack[r] || (D.REASON_TEXT[r] ? D.REASON_TEXT[r][state.lang] : r))).join(' • ');
         return `
           <article class="guide-card ${g.featured ? 'featured' : ''}">
             <div class="guide-head">
@@ -471,6 +540,10 @@
         switchTab('notes');
       });
     });
+
+    if (window.SP.UpgradesUI) {
+      window.SP.UpgradesUI.renderAllMuhurtaUpgrades();
+    }
   }
 
   // ============ RENDER: SANSKRIT SANKALPA ============
@@ -620,6 +693,7 @@
     computeCurrent();
     applyStaticI18N();
     renderDashboard();
+    if (state.tab === 'sadhana' && window.SP.SadhanaUI) window.SP.SadhanaUI.render();
     if (state.tab === 'muhurta') renderMuhurtaTab();
     if (state.tab === 'sankalpa') renderSankalpa();
     if (state.tab === 'share') renderShareCard();
@@ -638,7 +712,7 @@
   }
 
   function switchTab(tabName) {
-    const allowed = ['dashboard', 'muhurta', 'sankalpa', 'share', 'notes'];
+    const allowed = ['dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'];
     if (!allowed.includes(tabName)) tabName = 'dashboard';
     state.tab = tabName;
 
@@ -653,7 +727,9 @@
       history.replaceState(null, '', `#${tabName}`);
     }
 
-    if (tabName === 'muhurta') renderMuhurtaTab();
+    if (tabName === 'sadhana' && window.SP.SadhanaUI) {
+      window.SP.SadhanaUI.render();
+    } else if (tabName === 'muhurta') renderMuhurtaTab();
     else if (tabName === 'sankalpa') renderSankalpa();
     else if (tabName === 'share') renderShareCard();
     else if (tabName === 'notes') {
@@ -662,6 +738,7 @@
       }
       renderNotesList();
     }
+    if (window.SP.SadhanaUI) window.SP.SadhanaUI.syncWakeLock();
   }
 
   // ============ CITY MODAL ============
@@ -1041,12 +1118,81 @@
       }
     });
 
-    // Refresh "NOW" Choghadiya highlight every minute
+    // 12h / 24h time format toggle
+    const f12 = document.getElementById('fmt12Btn');
+    const f24 = document.getElementById('fmt24Btn');
+    if (f12) {
+      f12.addEventListener('click', () => {
+        state.use24h = false;
+        localStorage.setItem(LS_TIMEFMT, '12');
+        renderAll();
+      });
+    }
+    if (f24) {
+      f24.addEventListener('click', () => {
+        state.use24h = true;
+        localStorage.setItem(LS_TIMEFMT, '24');
+        renderAll();
+      });
+    }
+
+    // Refresh "NOW" Choghadiya highlight & live Tithi progress every minute
     setInterval(() => {
       if (state.tab === 'dashboard' && isViewingToday()) {
         renderDashboard();
       }
     }, 60000);
+
+    // Shri Sarvam parent postMessage sync (theme & language)
+    window.addEventListener('message', (e) => {
+      const data = e.data;
+      if (!data || typeof data !== 'object') return;
+      let changed = false;
+      if (data.lang === 'hi' || data.lang === 'en' || data.lang === 'sa') {
+        state.lang = data.lang;
+        localStorage.setItem(LS_LANG, state.lang);
+        changed = true;
+      }
+      if (data.theme === 'light' || data.theme === 'dark') {
+        state.theme = data.theme;
+        document.documentElement.setAttribute('data-theme', state.theme);
+        localStorage.setItem(LS_THEME, state.theme);
+        changed = true;
+      }
+      if (changed) renderAll();
+    });
+  }
+
+  // Shared context for modular extensions (panchang-upgrades-ui.js & sadhana-ui.js)
+  window.SP.AppContext = {
+    getState: () => state,
+    getTodayLocal,
+    isViewingToday,
+    setDate,
+    switchTab,
+    renderAll,
+    renderMuhurta: renderMuhurtaTab,
+    showToast
+  };
+
+  function handleDeepLinkHash(rawHash) {
+    const h = String(rawHash || '').replace('#', '').toLowerCase();
+    if (!h) return;
+    if (['dashboard', 'sadhana', 'muhurta', 'sankalpa', 'share', 'notes'].includes(h)) {
+      switchTab(h);
+    } else if (h === 'kshaur' || h === 'grahan' || h === 'weather') {
+      switchTab('dashboard');
+      setTimeout(() => {
+        const el = document.getElementById(`${h}Section`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (h === 'reminders') {
+      switchTab('muhurta');
+      setTimeout(() => {
+        const el = document.getElementById('remindersSection');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
   }
 
   // ============ INIT ============
@@ -1054,9 +1200,16 @@
     wireEvents();
     document.getElementById('noteDateInput').value = isoDate(state.date);
     renderAll();
-    const hash = location.hash.replace('#', '');
-    if (hash && ['dashboard', 'muhurta', 'sankalpa', 'share', 'notes'].includes(hash)) {
-      switchTab(hash);
+    handleDeepLinkHash(location.hash);
+    window.addEventListener('hashchange', () => handleDeepLinkHash(location.hash));
+    if (window.SP.Reminders) {
+      window.SP.Reminders.checkAndNotifyToday(
+        window.SP.Reminders.loadSettings(),
+        getTodayLocal(), state.city, state.lang, state.convention
+      );
+    }
+    if (window.SP.UpgradesUI && window.SP.Weather && window.SP.Weather.isEnabled()) {
+      window.SP.UpgradesUI.refreshEnvData(false);
     }
     registerSW();
   });

@@ -441,53 +441,84 @@
       lat, lon, tzHours
     );
 
+    // Previous day's sunrise for Vriddhi / Kshaya Tithi & civil-day Sankranti boundary
+    const prevDate = new Date(Date.UTC(year, month, day - 1));
+    const sunPrev = getSunTimes(
+      prevDate.getUTCFullYear(),
+      prevDate.getUTCMonth(),
+      prevDate.getUTCDate(),
+      lat, lon, tzHours
+    );
+
     // Fallback to 06:00 / 18:00 local for extreme polar latitudes
     const sunriseMs = sunToday.sunriseMs || (sunToday.localMidnightUtcMs + 6 * 3600000);
     const sunsetMs = sunToday.sunsetMs || (sunToday.localMidnightUtcMs + 18 * 3600000);
     const nextSunriseMs = sunNext.sunriseMs || (sunriseMs + MS_PER_DAY);
+    const prevSunriseMs = sunPrev.sunriseMs || (sunriseMs - MS_PER_DAY);
     const solarNoonMs = sunToday.noonMs || ((sunriseMs + sunsetMs) / 2);
 
     const jdSunrise = msToJD(sunriseMs);
     const jdNextSunrise = msToJD(nextSunriseMs);
+    const jdPrevSunrise = msToJD(prevSunriseMs);
     const dayDurMs = sunsetMs - sunriseMs;
     const nightDurMs = nextSunriseMs - sunsetMs;
     const weekday = new Date(Date.UTC(year, month, day)).getUTCDay(); // 0=Sun..6=Sat
 
-    // --- Tithi ---
+    // --- Tithi (Start & End + Kshaya / Vriddhi) ---
     const elong = getElongation(jdSunrise);
     const tithiIdx = Math.floor(elong / 12); // 0..29
     const tithiProgress = (elong % 12) / 12;
+    const tithiStartJD = findCrossingJD(getElongation, jdSunrise, (tithiIdx * 12) % 360, 32, -1);
     const tithiEndJD = findCrossingJD(getElongation, jdSunrise, ((tithiIdx + 1) * 12) % 360, 32, 1);
+    const tithiStartMs = tithiStartJD ? jdToMs(tithiStartJD) : null;
     const tithiEndMs = tithiEndJD ? jdToMs(tithiEndJD) : null;
     const nextTithiIdx = (tithiIdx + 1) % 30;
     const nextTithiEndJD = (tithiEndJD && tithiEndJD < jdNextSunrise)
       ? findCrossingJD(getElongation, tithiEndJD + 0.005, ((nextTithiIdx + 1) * 12) % 360, 32, 1)
       : null;
 
-    // --- Nakshatra ---
+    const prevTithiIdx = Math.floor(getElongation(jdPrevSunrise) / 12);
+    const tomorrowTithiIdx = Math.floor(getElongation(jdNextSunrise) / 12);
+    const forwardGap = (tomorrowTithiIdx - tithiIdx + 30) % 30;
+    let tithiStatus = 'normal';
+    let kshayaIdx = null;
+    if (forwardGap >= 2) {
+      tithiStatus = 'kshaya';
+      kshayaIdx = (tithiIdx + 1) % 30;
+    } else if (tithiIdx === tomorrowTithiIdx || tithiIdx === prevTithiIdx) {
+      tithiStatus = 'vriddhi';
+    }
+
+    // --- Nakshatra (Start & End) ---
     const moonSid = getSiderealMoon(jdSunrise);
     const nakSpan = 360 / 27;
     const nakIdx = Math.floor(moonSid / nakSpan); // 0..26
     const nakProgress = (moonSid % nakSpan) / nakSpan;
     const nakPada = Math.floor(nakProgress * 4) + 1; // 1..4
+    const nakStartJD = findCrossingJD(getSiderealMoon, jdSunrise, (nakIdx * nakSpan) % 360, 32, -1);
     const nakEndJD = findCrossingJD(getSiderealMoon, jdSunrise, ((nakIdx + 1) * nakSpan) % 360, 32, 1);
+    const nakStartMs = nakStartJD ? jdToMs(nakStartJD) : null;
     const nakEndMs = nakEndJD ? jdToMs(nakEndJD) : null;
     const nextNakIdx = (nakIdx + 1) % 27;
     const nextNakEndJD = (nakEndJD && nakEndJD < jdNextSunrise)
       ? findCrossingJD(getSiderealMoon, nakEndJD + 0.005, ((nextNakIdx + 1) * nakSpan) % 360, 32, 1)
       : null;
 
-    // --- Yoga ---
+    // --- Yoga (Start & End) ---
     const yogaDeg = getYogaAngle(jdSunrise);
     const yogaIdx = Math.floor(yogaDeg / nakSpan); // 0..26
+    const yogaStartJD = findCrossingJD(getYogaAngle, jdSunrise, (yogaIdx * nakSpan) % 360, 32, -1);
     const yogaEndJD = findCrossingJD(getYogaAngle, jdSunrise, ((yogaIdx + 1) * nakSpan) % 360, 32, 1);
+    const yogaStartMs = yogaStartJD ? jdToMs(yogaStartJD) : null;
     const yogaEndMs = yogaEndJD ? jdToMs(yogaEndJD) : null;
     const nextYogaIdx = (yogaIdx + 1) % 27;
 
-    // --- Karana ---
+    // --- Karana (Start & End) ---
     const halfIdx = Math.floor(elong / 6); // 0..59
     const karana1Idx = halfTithiToKaranaIdx(halfIdx);
+    const karana1StartJD = findCrossingJD(getElongation, jdSunrise, (halfIdx * 6) % 360, 20, -1);
     const karana1EndJD = findCrossingJD(getElongation, jdSunrise, ((halfIdx + 1) * 6) % 360, 20, 1);
+    const karana1StartMs = karana1StartJD ? jdToMs(karana1StartJD) : null;
     const karana1EndMs = karana1EndJD ? jdToMs(karana1EndJD) : null;
     const half2Idx = (halfIdx + 1) % 60;
     const karana2Idx = halfTithiToKaranaIdx(half2Idx);
@@ -498,6 +529,21 @@
 
     // --- Moon Rashi (Chandra Rashi) ---
     const moonRashiIdx = Math.floor(moonSid / 30);
+
+    // --- Surya Sankranti check (civil day [localMidnight, localMidnight + 24h)) ---
+    const jdLocalMid = msToJD(sunToday.localMidnightUtcMs);
+    const rashiAtMid = Math.floor(getSiderealSun(jdLocalMid) / 30);
+    const rashiAtEnd = Math.floor(getSiderealSun(jdLocalMid + 1.0) / 30);
+    let sankranti = { isToday: false, toRashiIdx: null, ms: null };
+    if (rashiAtMid !== rashiAtEnd) {
+      const targetDeg = ((rashiAtEnd) * 30) % 360;
+      const sJD = findCrossingJD(getSiderealSun, jdLocalMid, targetDeg, 26, 1);
+      sankranti = {
+        isToday: true,
+        toRashiIdx: rashiAtEnd,
+        ms: sJD ? jdToMs(sJD) : null
+      };
+    }
 
     // --- Muhurtas & Inauspicious Windows ---
     const eighth = dayDurMs / 8;
@@ -524,6 +570,13 @@
       endMs: sunriseMs - 1 * nightMuhurta
     };
 
+    // Sandhya Kala (±36 minutes around Sunrise and Sunset — dawn & dusk twilight)
+    const sandhyaHalfMs = 36 * 60000;
+    const sandhya = {
+      morning: { startMs: sunriseMs - sandhyaHalfMs, endMs: sunriseMs + sandhyaHalfMs },
+      evening: { startMs: sunsetMs - sandhyaHalfMs, endMs: sunsetMs + sandhyaHalfMs }
+    };
+
     // Amanta / Purnimanta / Samvat / Ritu / Ayana
     const cal = getLunarCalendarInfo(jdSunrise, year);
 
@@ -540,6 +593,7 @@
       sunriseMs,
       sunsetMs,
       nextSunriseMs,
+      prevSunriseMs,
       solarNoonMs,
       polar: sunToday.polar,
       dayDurationMs: dayDurMs,
@@ -549,31 +603,41 @@
         paksha: tithiIdx < 15 ? 0 : 1, // 0=Shukla, 1=Krishna
         number: (tithiIdx % 15) + 1, // 1..15
         progress: tithiProgress,
+        startMs: tithiStartMs,
         endMs: tithiEndMs,
         nextIdx: nextTithiIdx,
+        nextStartMs: tithiEndMs,
         nextEndMs: nextTithiEndJD ? jdToMs(nextTithiEndJD) : null,
-        spansFullDay: nextTithiEndJD !== null && nextTithiEndJD < jdNextSunrise
+        spansFullDay: nextTithiEndJD !== null && nextTithiEndJD < jdNextSunrise,
+        status: tithiStatus, // 'normal' | 'kshaya' | 'vriddhi'
+        kshayaIdx
       },
       tithiAtSunset,
       nakshatra: {
         idx: nakIdx, // 0..26
         pada: nakPada,
         progress: nakProgress,
+        startMs: nakStartMs,
         endMs: nakEndMs,
         nextIdx: nextNakIdx,
         nextEndMs: nextNakEndJD ? jdToMs(nextNakEndJD) : null
       },
       yoga: {
         idx: yogaIdx, // 0..26
+        startMs: yogaStartMs,
         endMs: yogaEndMs,
         nextIdx: nextYogaIdx
       },
       karana: {
         idx: karana1Idx,
+        startMs: karana1StartMs,
         endMs: karana1EndMs,
         nextIdx: karana2Idx,
+        nextStartMs: karana1EndMs,
         nextEndMs: karana2EndMs
       },
+      sankranti,
+      sandhya,
       hasBhadra,
       moonRashiIdx,
       rahuKaal,
@@ -587,8 +651,154 @@
     };
   }
 
-  // Evaluate daily classical suitability for Kshaur Karma, Vidyarambh, Vivah Muhurta
-  function evaluateMuhurtas(p) {
+  // Exact day difference between two civil dates (a - b)
+  function civilDayDiff(dateA, dateB) {
+    if (!dateA || !dateB) return null;
+    const msA = Date.UTC(dateA.year, dateA.month, dateA.day);
+    const msB = Date.UTC(dateB.year, dateB.month, dateB.day);
+    return Math.round((msA - msB) / MS_PER_DAY);
+  }
+
+  function parseIsoDate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [year, month1, day] = iso.split('-').map(Number);
+    return { year, month: month1 - 1, day };
+  }
+
+  // Exact Shastric Kshaur Karma (क्षौर कर्म) Decision Engine
+  // Prescribed (विहित): Wed (3), Fri (5)
+  // Prohibited Varas (त्याज्य): Sun (0), Mon (1), Tue (2), Thu (4), Sat (6)
+  // Prohibited Tithis (त्याज्य): Chaturthi (4), Ashtami (8), Navami (9), Ekadashi (11), Dwadashi (12), Chaturdashi (14), Purnima (idx 14), Amavasya (idx 29), Surya Sankranti
+  // Prohibited Nakshatras (त्याज्य): Krittika (2), Rohini (3), Magha (9), Uttara Phalguni (11), Anuradha (16)
+  // Other Prohibitions: Sandhya Kala (sunrise/sunset ±36 min), Night (sunset→sunrise), 9th day from previous Kshaur Karma
+  function evaluateKshaurKarma(p, opts) {
+    const o = opts || {};
+    const w = p.weekday;
+    const tNum = p.tithi.number;
+    const tIdx = p.tithi.idx;
+    const nak = p.nakshatra.idx;
+
+    const prescribedVara = (w === 3 || w === 5); // बुध, शुक्र
+    const prohibitedTithiList = [4, 8, 9, 11, 12, 14];
+    const isProhibitedTithi = prohibitedTithiList.includes(tNum) || tIdx === 14 || tIdx === 29;
+    const isSankranti = Boolean(p.sankranti && p.sankranti.isToday);
+    const prohibitedNakList = [2, 3, 9, 11, 16]; // कृत्तिका, रोहिणी, मघा, उत्तरा फाल्गुनी, अनुराधा
+    const isProhibitedNak = prohibitedNakList.includes(nak);
+
+    const dayReasons = [];
+    const timeWarnings = [];
+    const passedReasons = [];
+
+    if (!prescribedVara) {
+      dayReasons.push({ code: 'kshaurVaraAvoid', key: 'vara', value: w });
+    } else {
+      passedReasons.push({ code: 'kshaurVaraGood', key: 'vara', value: w });
+    }
+
+    if (tIdx === 14) dayReasons.push({ code: 'purnimaAvoid', key: 'tithi', value: tIdx });
+    else if (tIdx === 29) dayReasons.push({ code: 'amavasyaAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 4) dayReasons.push({ code: 'kshaurChaturthiAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 8) dayReasons.push({ code: 'kshaurAshtamiAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 9) dayReasons.push({ code: 'kshaurNavamiAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 11) dayReasons.push({ code: 'ekadashiAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 12) dayReasons.push({ code: 'kshaurDwadashiAvoid', key: 'tithi', value: tIdx });
+    else if (tNum === 14) dayReasons.push({ code: 'kshaurChaturdashiAvoid', key: 'tithi', value: tIdx });
+    else passedReasons.push({ code: 'tithiGood', key: 'tithi', value: tIdx });
+
+    if (isSankranti) {
+      dayReasons.push({ code: 'kshaurSankrantiAvoid', key: 'sankranti', value: p.sankranti.toRashiIdx });
+    }
+
+    if (isProhibitedNak) {
+      dayReasons.push({ code: 'kshaurNakAvoid', key: 'nakshatra', value: nak });
+    } else {
+      passedReasons.push({ code: 'nakGood', key: 'nakshatra', value: nak });
+    }
+
+    // 9th day from previous Kshaur Karma
+    let daysSinceLast = null;
+    let isNinthDay = false;
+    const lastDate = typeof o.lastKshaurDate === 'string' ? parseIsoDate(o.lastKshaurDate) : o.lastKshaurDate;
+    if (lastDate) {
+      daysSinceLast = civilDayDiff(p.date, lastDate);
+      if (daysSinceLast === 9) {
+        isNinthDay = true;
+        dayReasons.push({ code: 'kshaurNinthDayAvoid', key: 'ninthDay', value: 9 });
+      }
+    }
+
+    // Time-of-day check (only when checking live "now" on today's date)
+    let isSandhya = false;
+    let isNight = false;
+    if (typeof o.nowMs === 'number') {
+      const n = o.nowMs;
+      if (
+        (n >= p.sandhya.morning.startMs && n <= p.sandhya.morning.endMs) ||
+        (n >= p.sandhya.evening.startMs && n <= p.sandhya.evening.endMs)
+      ) {
+        isSandhya = true;
+        timeWarnings.push({ code: 'kshaurSandhyaAvoid', key: 'sandhya' });
+      }
+      if (n < p.sunriseMs || n >= p.sunsetMs) {
+        isNight = true;
+        timeWarnings.push({ code: 'kshaurNightAvoid', key: 'night' });
+      }
+    }
+
+    const dayAllowed = prescribedVara && !isProhibitedTithi && !isSankranti && !isProhibitedNak && !isNinthDay;
+    const nowAllowed = dayAllowed && !isSandhya && !isNight;
+    const status = dayAllowed ? (timeWarnings.length ? 'neutral' : 'good') : 'avoid';
+
+    return {
+      status,
+      dayAllowed,
+      nowAllowed,
+      prescribedVara,
+      isProhibitedTithi,
+      isSankranti,
+      isProhibitedNak,
+      isNinthDay,
+      isSandhya,
+      isNight,
+      daysSinceLast,
+      dayReasons,
+      timeWarnings,
+      passedReasons,
+      reasons: dayAllowed
+        ? [...passedReasons.map((x) => x.code), ...timeWarnings.map((x) => x.code)]
+        : [...dayReasons.map((x) => x.code), ...timeWarnings.map((x) => x.code)]
+    };
+  }
+
+  // Next 30-day lookahead for auspicious Kshaur Karma days
+  function getNextAuspiciousKshaurDays(startYear, startMonth, startDay, lat, lon, tzHours, lastKshaurIso, daysCount) {
+    const count = daysCount || 30;
+    const results = [];
+    for (let d = 0; d < count; d++) {
+      const dt = new Date(Date.UTC(startYear, startMonth, startDay + d));
+      const y = dt.getUTCFullYear();
+      const m = dt.getUTCMonth();
+      const day = dt.getUTCDate();
+      const p = computePanchang(y, m, day, lat, lon, tzHours);
+      const ev = evaluateKshaurKarma(p, { lastKshaurDate: lastKshaurIso });
+      if (ev.dayAllowed) {
+        results.push({
+          date: { year: y, month: m, day },
+          daysFromStart: d,
+          weekday: p.weekday,
+          tithiIdx: p.tithi.idx,
+          paksha: p.tithi.paksha,
+          nakIdx: p.nakshatra.idx,
+          daytimeWindow: { startMs: p.sandhya.morning.endMs, endMs: p.sandhya.evening.startMs },
+          daysSinceLast: ev.daysSinceLast
+        });
+      }
+    }
+    return results;
+  }
+
+  // Evaluate daily classical suitability for Kshaur Karma, Vidyarambh, Vivah Muhurta, etc.
+  function evaluateMuhurtas(p, opts) {
     const w = p.weekday; // 0=Sun..6=Sat
     const tNum = p.tithi.number; // 1..15
     const tIdx = p.tithi.idx; // 0..29 (14=Purnima, 29=Amavasya)
@@ -599,46 +809,11 @@
 
     // Rikta tithis: 4, 9, 14
     const isRikta = (tNum === 4 || tNum === 9 || tNum === 14);
-    const isParva = (tIdx === 14 || tIdx === 29 || tNum === 11 || tNum === 8 || tNum === 1 || tNum === 6);
 
-    // 1. Kshaur Karma (Hair / Nail cutting)
-    // Good Varas: Mon(1), Wed(3), Fri(5) (traditional); avoid Tue(2), Thu(4), Sat(6), Sun(0)
-    // Good Tithis: 2,3,5,7,10,12,13; avoid Rikta(4,9,14), 1,6,8,11(Ekadashi), Purnima, Amavasya
-    // Good Nakshatras: Ashwini(0), Mrigashira(4), Punarvasu(6), Pushya(7), Hasta(12), Chitra(13), Swati(14), Shravana(21), Dhanishta(22), Shatabhisha(23), Revati(26)
-    const kshaurGoodVara = [1, 3, 5].includes(w);
-    const kshaurBadVara = [2, 4, 6].includes(w);
-    const kshaurGoodTithi = [2, 3, 5, 7, 10, 12, 13].includes(tNum) && tIdx !== 14 && tIdx !== 29;
-    const kshaurGoodNak = [0, 4, 6, 7, 12, 13, 14, 21, 22, 23, 26].includes(nak);
-    let kshaurStatus = 'neutral';
-    const kshaurReasons = [];
-    if (kshaurBadVara || isParva || isRikta || p.hasBhadra) {
-      kshaurStatus = 'avoid';
-      if (kshaurBadVara) kshaurReasons.push('varaAvoid');
-      if (tNum === 11) kshaurReasons.push('ekadashiAvoid');
-      else if (tIdx === 14) kshaurReasons.push('purnimaAvoid');
-      else if (tIdx === 29) kshaurReasons.push('amavasyaAvoid');
-      else if (isRikta) kshaurReasons.push('riktaAvoid');
-      else if (isParva) kshaurReasons.push('parvaTithiAvoid');
-      if (p.hasBhadra) kshaurReasons.push('bhadraAvoid');
-    } else if (kshaurGoodVara && kshaurGoodTithi && kshaurGoodNak) {
-      kshaurStatus = 'good';
-      kshaurReasons.push('varaGood', 'tithiGood', 'nakGood');
-    } else if (kshaurGoodVara && kshaurGoodTithi) {
-      kshaurStatus = 'good';
-      kshaurReasons.push('varaGood', 'tithiGood');
-    } else {
-      kshaurStatus = 'neutral';
-      if (kshaurGoodVara) kshaurReasons.push('varaGood');
-      if (w === 0) kshaurReasons.push('sunMixed');
-      if (kshaurGoodNak) kshaurReasons.push('nakGood');
-      if (!kshaurGoodTithi) kshaurReasons.push('tithiMixed');
-    }
+    // 1. Kshaur Karma — delegates strictly to exact Shastric engine
+    const kshaurEval = evaluateKshaurKarma(p, opts || {});
 
     // 2. Vidyarambh (Initiation into learning)
-    // Avoid Anadhyaya days: Pratipada(1), Ashtami(8), Chaturdashi(14), Purnima(14 idx), Amavasya(29 idx)
-    // Good Varas: Wed(3), Thu(4), Fri(5), Mon(1); avoid Tue(2), Sat(6)
-    // Good Nakshatras: Ashwini(0), Rohini(3), Punarvasu(6), Pushya(7), Hasta(12), Chitra(13), Swati(14), Anuradha(16), Shravana(21), Dhanishta(22), Shatabhisha(23), Revati(26)
-    // Good Tithis: 2, 3, 5, 6, 7, 10, 11, 12, 13
     const vidyaAnadhyaya = (tNum === 1 || tNum === 8 || tNum === 14 || tIdx === 14 || tIdx === 29);
     const vidyaGoodVara = [1, 3, 4, 5].includes(w);
     const vidyaBadVara = [2, 6].includes(w);
@@ -666,8 +841,6 @@
     }
 
     // 3. Vivah Muhurta (Marriage — general classical screening; Acharya lagna check always advised)
-    // Kharmas: Sun in Dhanu(8) or Meena(11)
-    // Chaturmas: approx Ashadha Shukla 11 through Kartika Shukla 10 (amantaIdx 3..7 restricted)
     const isKharmas = (sunRashi === 8 || sunRashi === 11);
     const isChaturmas = (
       (masaAmanta === 3 && p.tithi.paksha === 0 && tNum >= 11) ||
@@ -675,7 +848,7 @@
       masaAmanta === 4 || masaAmanta === 5 || masaAmanta === 6 ||
       (masaAmanta === 7 && p.tithi.paksha === 0 && tNum <= 10)
     );
-    const vivahGoodNak = [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26].includes(nak); // Rohini, Mriga, Magha, U.Phal, Hasta, Swati, Anuradha, Moola, U.Ashadha, U.Bhadra, Revati
+    const vivahGoodNak = [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26].includes(nak);
     const vivahGoodTithi = [2, 3, 5, 7, 10, 11, 12, 13].includes(tNum) && tIdx !== 14 && tIdx !== 29;
     const vivahGoodVara = [0, 1, 3, 4, 5].includes(w);
     let vivahStatus = 'neutral';
@@ -727,7 +900,7 @@
     if (p.hasBhadra) krReasons.push('bhadraAvoid');
 
     return {
-      kshaur: { status: kshaurStatus, reasons: kshaurReasons },
+      kshaur: { status: kshaurEval.status, reasons: kshaurEval.reasons, detail: kshaurEval },
       vidyarambh: { status: vidyaStatus, reasons: vidyaReasons },
       vivah: { status: vivahStatus, reasons: vivahReasons },
       yatra: { status: yatraStatus, reasons: yatraReasons },
@@ -736,7 +909,7 @@
     };
   }
 
-  // 60-day Vrat Radar: Ekadashi, Pradosh, Purnima, Amavasya
+  // 60-day Vrat Radar: Ekadashi, Pradosh, Purnima, Amavasya (backward-compatible)
   function computeVratRadar(startYear, startMonth, startDay, lat, lon, tzHours, daysCount) {
     const count = daysCount || 60;
     const events = [];
@@ -757,8 +930,6 @@
       const amantaIdx = p.cal.amantaIdx;
       const purnimantaIdx = p.cal.purnimantaIdx;
 
-      // Ekadashi: tithiIdx 10 (Shukla 11) or 25 (Krishna 11) at sunrise (Udaya Tithi)
-      // Also handle Kshaya Ekadashi (starts after today's sunrise and ends before tomorrow's sunrise)
       const isSunriseEkadashi = (tIdx === 10 || tIdx === 25);
       const isKshayaEkadashi = (
         (tIdx === 9 || tIdx === 24) &&
@@ -783,7 +954,6 @@
         lastEkadashiDay = d;
       }
 
-      // Pradosh Vrat: Trayodashi (tithiIdx 12 or 27) prevailing at Sunset / Pradosha Kala
       if ((tAtSunset === 12 || tAtSunset === 27) && (d - lastPradoshDay > 7)) {
         const sunsetTithiEndJD = findCrossingJD(getElongation, msToJD(p.sunsetMs), ((tAtSunset + 1) * 12) % 360, 28, 1);
         events.push({
@@ -800,7 +970,6 @@
         lastPradoshDay = d;
       }
 
-      // Purnima: tithiIdx 14 at sunrise OR spanning sunset/evening (Vrat Purnima)
       const isPurnimaDay = (tIdx === 14) || (tAtSunset === 14);
       if (isPurnimaDay && (d - lastPurnimaDay > 20)) {
         const refEnd = tIdx === 14
@@ -820,7 +989,6 @@
         lastPurnimaDay = d;
       }
 
-      // Amavasya: tithiIdx 29 at sunrise OR prevailing at sunset
       const isAmavasyaDay = (tIdx === 29) || (tAtSunset === 29);
       if (isAmavasyaDay && (d - lastAmavasyaDay > 20)) {
         const refEnd = tIdx === 29
@@ -844,6 +1012,114 @@
     return events;
   }
 
+  // Extended multi-category Vrat & Parva Calendar (6–12 months) for Reminders & .ics export
+  function computeVratCalendar(startYear, startMonth, startDay, lat, lon, tzHours, daysCount) {
+    const count = daysCount || 365;
+    const events = [];
+    const lastDay = {
+      ekadashi: -30, pradosh: -30, purnima: -30, amavasya: -30,
+      ashtami: -30, chaturdashi: -30, sankashti: -30, vinayaka: -30, sankranti: -30
+    };
+
+    for (let d = 0; d < count; d++) {
+      const dt = new Date(Date.UTC(startYear, startMonth, startDay + d));
+      const y = dt.getUTCFullYear();
+      const m = dt.getUTCMonth();
+      const day = dt.getUTCDate();
+      const p = computePanchang(y, m, day, lat, lon, tzHours);
+      const tIdx = p.tithi.idx;
+      const tAtSunset = p.tithiAtSunset;
+      const base = {
+        date: { year: y, month: m, day },
+        daysFromStart: d,
+        weekday: p.weekday,
+        amantaIdx: p.cal.amantaIdx,
+        purnimantaIdx: p.cal.purnimantaIdx,
+        isAdhika: p.cal.isAdhika
+      };
+
+      // Ekadashi
+      const isSunEk = (tIdx === 10 || tIdx === 25);
+      const isKshEk = ((tIdx === 9 || tIdx === 24) && p.tithi.endMs !== null && p.tithi.endMs < p.nextSunriseMs && p.tithi.nextEndMs !== null && p.tithi.nextEndMs < p.nextSunriseMs);
+      if ((isSunEk || isKshEk) && (d - lastDay.ekadashi > 7)) {
+        const eff = isSunEk ? tIdx : tIdx + 1;
+        events.push({ ...base, type: 'ekadashi', paksha: eff === 10 ? 0 : 1, endMs: isSunEk ? p.tithi.endMs : p.tithi.nextEndMs });
+        lastDay.ekadashi = d;
+      }
+
+      // Pradosh (Trayodashi at sunset)
+      if ((tAtSunset === 12 || tAtSunset === 27) && (d - lastDay.pradosh > 7)) {
+        events.push({ ...base, type: 'pradosh', paksha: tAtSunset === 12 ? 0 : 1, endMs: null });
+        lastDay.pradosh = d;
+      }
+
+      // Purnima
+      if ((tIdx === 14 || tAtSunset === 14) && (d - lastDay.purnima > 20)) {
+        events.push({ ...base, type: 'purnima', paksha: 0, endMs: p.tithi.endMs });
+        lastDay.purnima = d;
+      }
+
+      // Amavasya
+      if ((tIdx === 29 || tAtSunset === 29) && (d - lastDay.amavasya > 20)) {
+        events.push({ ...base, type: 'amavasya', paksha: 1, endMs: p.tithi.endMs });
+        lastDay.amavasya = d;
+      }
+
+      // Ashtami (Durga Ashtami = Shukla 8 / idx 7, Kalashtami = Krishna 8 / idx 22)
+      if ((tIdx === 7 || tIdx === 22) && (d - lastDay.ashtami > 7)) {
+        events.push({ ...base, type: 'ashtami', paksha: tIdx === 7 ? 0 : 1, endMs: p.tithi.endMs });
+        lastDay.ashtami = d;
+      }
+
+      // Chaturdashi (Masik Shivaratri = Krishna 14 / idx 28 at night/sunset or sunrise)
+      if ((tIdx === 28 || tAtSunset === 28) && (d - lastDay.chaturdashi > 20)) {
+        events.push({ ...base, type: 'chaturdashi', paksha: 1, endMs: p.tithi.endMs });
+        lastDay.chaturdashi = d;
+      }
+
+      // Sankashti Chaturthi (Krishna 4 / idx 18 at sunset/moonrise)
+      if ((tAtSunset === 18 || (tIdx === 18 && tAtSunset !== 19)) && (d - lastDay.sankashti > 20)) {
+        events.push({ ...base, type: 'sankashti', paksha: 1, endMs: p.tithi.endMs });
+        lastDay.sankashti = d;
+      }
+
+      // Vinayaka Chaturthi (Shukla 4 / idx 3)
+      if (tIdx === 3 && (d - lastDay.vinayaka > 20)) {
+        events.push({ ...base, type: 'vinayaka', paksha: 0, endMs: p.tithi.endMs });
+        lastDay.vinayaka = d;
+      }
+
+      // Surya Sankranti
+      if (p.sankranti && p.sankranti.isToday && (d - lastDay.sankranti > 20)) {
+        events.push({ ...base, type: 'sankranti', toRashiIdx: p.sankranti.toRashiIdx, eventMs: p.sankranti.ms });
+        lastDay.sankranti = d;
+      }
+    }
+
+    // Add Grahan (Eclipses) inside range
+    if (global.SP && global.SP.Grahan) {
+      const startMs = Date.UTC(startYear, startMonth, startDay, 0, 0, 0) - tzHours * 3600000;
+      const endMs = startMs + count * MS_PER_DAY;
+      const eclipses = global.SP.Grahan.getAllEclipses(lat, lon);
+      for (const ec of eclipses) {
+        if (ec.sparshaMs >= startMs && ec.sparshaMs <= endMs) {
+          const shifted = new Date(ec.maxMs + tzHours * 3600000);
+          const ed = { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth(), day: shifted.getUTCDate() };
+          events.push({
+            type: 'grahan',
+            date: ed,
+            daysFromStart: civilDayDiff(ed, { year: startYear, month: startMonth, day: startDay }),
+            weekday: shifted.getUTCDay(),
+            eclipse: ec
+          });
+        }
+      }
+      events.sort((a, b) => a.daysFromStart - b.daysFromStart);
+    }
+
+    return events;
+  }
+
   // Format a UTC ms timestamp in target fixed timezone offset (hours)
   function formatTimeInTZ(ms, tzHours, use24h) {
     if (ms === null || ms === undefined || Number.isNaN(ms)) return '—';
@@ -859,11 +1135,23 @@
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${suffix}`;
   }
 
-  // Format end time with "+1" / next-day marker if it crosses midnight relative to selected civil date
-  function formatEndTimeWithDay(ms, civilDate, tzHours, nextDayLabel) {
+  // Format full local Date & Time (e.g. "23 Dec, 10:49 AM" or "२३ दिस, १०:४९ AM")
+  function formatDateTimeInTZ(ms, tzHours, use24h, monthShortNames, toDevaFn) {
     if (ms === null || ms === undefined || Number.isNaN(ms)) return '—';
     const shifted = new Date(ms + tzHours * 3600000);
-    const tStr = formatTimeInTZ(ms, tzHours, false);
+    const d = shifted.getUTCDate();
+    const m = shifted.getUTCMonth();
+    const mLabel = monthShortNames ? monthShortNames[m] : String(m + 1).padStart(2, '0');
+    const dLabel = toDevaFn ? toDevaFn(d) : String(d);
+    const tLabel = formatTimeInTZ(ms, tzHours, use24h);
+    return `${dLabel} ${mLabel}, ${tLabel}`;
+  }
+
+  // Format end time with "+1" / next-day marker if it crosses midnight relative to selected civil date
+  function formatEndTimeWithDay(ms, civilDate, tzHours, nextDayLabel, use24h) {
+    if (ms === null || ms === undefined || Number.isNaN(ms)) return '—';
+    const shifted = new Date(ms + tzHours * 3600000);
+    const tStr = formatTimeInTZ(ms, tzHours, use24h);
     const sameDay =
       shifted.getUTCFullYear() === civilDate.year &&
       shifted.getUTCMonth() === civilDate.month &&
@@ -872,6 +1160,24 @@
       return `${tStr} (${nextDayLabel || '+1d'})`;
     }
     return tStr;
+  }
+
+  // Compute live Tithi progress for an arbitrary timestamp ms (clamped 0..100%)
+  function getTithiStateAtMs(ms) {
+    const jd = msToJD(ms);
+    const elong = getElongation(jd);
+    const idx = Math.floor(elong / 12);
+    const progress = (elong % 12) / 12;
+    const startJD = findCrossingJD(getElongation, jd, (idx * 12) % 360, 32, -1);
+    const endJD = findCrossingJD(getElongation, jd, ((idx + 1) * 12) % 360, 32, 1);
+    return {
+      idx,
+      paksha: idx < 15 ? 0 : 1,
+      number: (idx % 15) + 1,
+      progress,
+      startMs: startJD ? jdToMs(startJD) : null,
+      endMs: endJD ? jdToMs(endJD) : null
+    };
   }
 
   // Format degree to D° M' S"
@@ -895,9 +1201,16 @@
     getSiderealMoon,
     getSunTimes,
     computePanchang,
+    evaluateKshaurKarma,
+    getNextAuspiciousKshaurDays,
     evaluateMuhurtas,
     computeVratRadar,
+    computeVratCalendar,
+    getTithiStateAtMs,
+    civilDayDiff,
+    parseIsoDate,
     formatTimeInTZ,
+    formatDateTimeInTZ,
     formatEndTimeWithDay,
     formatDMS
   };

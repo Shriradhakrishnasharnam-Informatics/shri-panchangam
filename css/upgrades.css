@@ -1,0 +1,758 @@
+/*
+ * Shriradhakrishnasharnam Informatics — Shri Software Ecosystem
+ * Copyright (C) 2026 B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+ */
+
+/* Shri Panchangam — Companion Styles for Panchangam Upgrades & Shri Sadhana
+ * Light, Dark & High-Contrast Grayscale-Legible • Zero matra clipping • Mobile to 12" Tablet
+ */
+
+.row-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.banner-chip {
+  display: inline-block;
+  margin: 2px 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 0.84rem;
+}
+
+.banner-body {
+  flex: 1 1 auto;
+  min-width: 180px;
+}
+
+.vrat-banner {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  flex-wrap: wrap;
+}
+
+.grahan-banner {
+  background: var(--bad-bg);
+  border-color: var(--bad-bd);
+  color: var(--bad-fg);
+  border-style: dashed;
+  flex-wrap: wrap;
+}
+
+.tithi-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tithi-kv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1.5px solid var(--warn-bd);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.limb-times-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.limb-times-box strong {
+  color: var(--text);
+}
+
+/* ============ KSHAUR KARMA CARD ============ */
+.kshaur-card.kshaur-ok {
+  border: 2px solid var(--good-bd);
+}
+
+.kshaur-card.kshaur-no {
+  border: 2px dashed var(--bad-bd);
+}
+
+.kshaur-reasons-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.kshaur-reasons-list li {
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+}
+
+.kshaur-reasons-list .kr-bad {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+  border-color: var(--bad-bd);
+  border-style: dashed;
+}
+
+.kshaur-reasons-list .kr-warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-color: var(--warn-bd);
+}
+
+.kshaur-reasons-list .kr-good {
+  background: var(--good-bg);
+  color: var(--good-fg);
+  border-color: var(--good-bd);
+}
+
+.kshaur-log-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  border: 1px solid var(--border);
+}
+
+.kshaur-log-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kshaur-next-wrap {
+  margin-top: 14px;
+}
+
+.kshaur-next-wrap h5 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+}
+
+.kshaur-next-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+
+.kshaur-day-chip {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--good-bd);
+  background: var(--good-bg);
+  color: var(--good-fg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.84rem;
+}
+
+.kshaur-day-chip:hover {
+  outline: 2px solid var(--accent);
+}
+
+/* ============ GRAHAN CARDS ============ */
+.grahan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.grahan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grahan-times {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.grahan-times > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 3px;
+}
+
+.grahan-sutak {
+  font-size: 0.84rem;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+}
+
+.grahan-sutak.sutak-active {
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+  border-color: var(--bad-bd);
+  border-style: dashed;
+}
+
+.grahan-sutak.sutak-none {
+  background: var(--surface-tint);
+  color: var(--text-muted);
+}
+
+/* ============ REMINDERS ============ */
+.rem-toggle-grid, .rem-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.rem-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rem-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.custom-vrat-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.custom-vrat-box h5 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+}
+
+.custom-vrat-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.custom-vrat-form .text-input {
+  flex: 1 1 210px;
+}
+
+.custom-vrat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.custom-vrat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-tint);
+  font-size: 0.88rem;
+}
+
+.rem-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+/* ============ WEATHER & EARTHQUAKE ALERTS ============ */
+.env-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.env-radius-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.env-alerts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.env-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rain-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.rain-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rain-slot.is-rain {
+  border: 1.5px solid var(--warn-bd);
+  background: var(--warn-bg);
+}
+
+.rain-slot.is-storm {
+  border: 2px dashed var(--bad-bd);
+  background: var(--bad-bg);
+}
+
+.rs-bar-wrap {
+  width: 14px;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rs-bar {
+  width: 100%;
+  background: var(--accent);
+}
+
+.quake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quake-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+}
+
+.quake-row.is-major {
+  border: 2px dashed var(--bad-bd);
+  background: var(--bad-bg);
+  color: var(--bad-fg);
+}
+
+.quake-mag {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid currentColor;
+  min-width: 58px;
+  text-align: center;
+}
+
+.quake-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.86rem;
+}
+
+/* ============ SHRI SADHANA ============ */
+.sadhana-synergy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-tint);
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.sadhana-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sadhana-prof-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sadhana-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.mala-stage {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 18px;
+}
+
+.mala-tap-pad {
+  position: relative;
+  width: min(320px, 90vw);
+  height: min(320px, 90vw);
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform 0.06s ease;
+}
+
+.mala-tap-pad:active {
+  transform: scale(0.975);
+}
+
+.mala-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mala-center-readout {
+  position: relative;
+  z-index: 2;
+  max-width: 185px;
+  text-align: center;
+  padding: 8px;
+}
+
+.mala-count-big {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 7vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.mala-mantra-txt {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.mala-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.sadhana-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.likhit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.likhit-controls .text-input {
+  flex: 1 1 200px;
+}
+
+.likhit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 160px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-tint);
+}
+
+.likhit-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elev);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.likhit-cell small {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.vow-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16px, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.heat-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.heat-cell.lvl-1 { background: #fde68a; border-color: #b45309; }
+.heat-cell.lvl-2 { background: #f59e0b; border-color: #92400e; }
+.heat-cell.lvl-3 { background: #d97706; border-color: #78350f; }
+.heat-cell.lvl-4 { background: #9a3412; border-color: #451a03; }
+
+[data-theme="dark"] .heat-cell.lvl-1 { background: #5c4316; }
+[data-theme="dark"] .heat-cell.lvl-2 { background: #8f6019; }
+[data-theme="dark"] .heat-cell.lvl-3 { background: #c27c1b; }
+[data-theme="dark"] .heat-cell.lvl-4 { background: #f4b643; }
+
+/* ============ STOTRA READER ============ */
+.stotra-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stotra-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 860px) {
+  .stotra-layout {
+    grid-template-columns: 280px 1fr;
+    align-items: start;
+  }
+}
+
+.stotra-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.stotra-item {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-elev);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stotra-item[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.stotra-item small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: 0.85rem;
+}
+
+.stotra-reader-box {
+  white-space: pre-wrap;
+  font-family: var(--font-serif);
+  padding: 16px 18px;
+  max-height: 460px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ============ DHYANA & PRANAYAMA ============ */
+.dhyana-clock {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 8vw, 4rem);
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+  margin: 18px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prana-orb-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  margin: 12px 0;
+}
+
+.prana-orb {
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  border: 4px solid var(--accent);
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  transition: transform 1.2s ease-in-out, border-style 0.2s ease;
+}
+
+.prana-orb.phase-inhale {
+  transform: scale(1.24);
+  border-style: solid;
+}
+
+.prana-orb.phase-holdIn {
+  transform: scale(1.24);
+  border-style: double;
+  border-width: 6px;
+}
+
+.prana-orb.phase-exhale {
+  transform: scale(0.92);
+  border-style: dashed;
+}
+
+.prana-orb.phase-holdOut {
+  transform: scale(0.92);
+  border-style: dotted;
+}
+
+.time-fmt-toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--surface-tint);
+}
+
+.time-fmt-toggle button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-height: 28px;
+}
+
+.time-fmt-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media print {
+  .topbar, .tabnav, .sadhana-subtabs, .footer, .btn { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}

@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/upgrades.css">
   <script>
     (function () {
       try {
@@ -79,6 +80,9 @@
       <button type="button" class="tab-btn" role="tab" id="tabBtn-dashboard" data-tab="dashboard" aria-selected="true" aria-controls="panel-dashboard">
         <span aria-hidden="true">☀</span> <span data-i18n="tabDashboard">पञ्चाङ्गम्</span>
       </button>
+      <button type="button" class="tab-btn" role="tab" id="tabBtn-sadhana" data-tab="sadhana" aria-selected="false" aria-controls="panel-sadhana">
+        <span aria-hidden="true">📿</span> <span data-u-i18n="tabSadhana">श्री साधना</span>
+      </button>
       <button type="button" class="tab-btn" role="tab" id="tabBtn-muhurta" data-tab="muhurta" aria-selected="false" aria-controls="panel-muhurta">
         <span aria-hidden="true">✦</span> <span data-i18n="tabMuhurta">मुहूर्त व व्रत</span>
       </button>
@@ -98,6 +102,10 @@
   <main class="main">
     <div class="container">
 
+      <!-- UPCOMING VRAT & GRAHAN IN-APP BANNERS -->
+      <div class="alert-banner vrat-banner" id="vratAlertBanner" hidden></div>
+      <div class="alert-banner grahan-banner" id="grahanAlertBanner" hidden></div>
+
       <!-- ============ TAB 1: DAILY PANCHANGAM DASHBOARD ============ -->
       <section id="panel-dashboard" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn-dashboard">
         <div class="date-hero">
@@ -112,6 +120,10 @@
               <button type="button" class="btn btn-primary btn-sm" id="todayBtn" data-i18n="today">आज</button>
               <button type="button" class="btn btn-sm" id="nextDayBtn" aria-label="Next day"><span data-i18n="nextDay">अगला दिन</span> ›</button>
               <input type="date" id="datePickerInput" class="date-input" aria-label="Pick date">
+              <div class="time-fmt-toggle" role="group" aria-label="Time format">
+                <button type="button" id="fmt12Btn" aria-pressed="true" data-u-i18n="timeFormat12">12 घंटे</button>
+                <button type="button" id="fmt24Btn" aria-pressed="false" data-u-i18n="timeFormat24">24 घंटे</button>
+              </div>
             </div>
           </div>
 
@@ -127,6 +139,11 @@
           <h3 data-i18n="sectionCorePanchang">पञ्चाङ्ग के मुख्य अङ्ग</h3>
         </div>
         <div class="panchang-grid" id="corePanchangGrid"></div>
+
+        <!-- KSHAUR KARMA DEDICATED SHASTRIC CARD -->
+        <div id="kshaurSection" style="margin-top:20px">
+          <div id="kshaurDashboardCard"></div>
+        </div>
 
         <div class="section-head">
           <h3 data-i18n="sectionSunMuhurta">सूर्योदय, सूर्यास्त एवं शुभ–अशुभ काल</h3>
@@ -147,6 +164,28 @@
           </article>
         </div>
 
+        <!-- GRAHAN (ECLIPSES 2025-2035) SECTION -->
+        <section id="grahanSection" style="margin-top:26px">
+          <div class="section-head">
+            <div>
+              <h3 data-u-i18n="grahanTitle">सूर्य ग्रहण एवं चन्द्र ग्रहण (२०२५–२०३५)</h3>
+              <p class="section-sub" data-u-i18n="grahanDesc"></p>
+            </div>
+          </div>
+          <div id="grahanContainer"></div>
+        </section>
+
+        <!-- WEATHER, RAIN, STORM & EARTHQUAKE ALERTS (OPT-IN) -->
+        <section id="weatherSection" style="margin-top:26px">
+          <div class="section-head">
+            <div>
+              <h3 data-u-i18n="envTitle">मौसम, वर्षा, तूफ़ान एवं भूकम्प सूचना (ऑप्ट-इन)</h3>
+              <p class="section-sub" data-u-i18n="envDesc"></p>
+            </div>
+          </div>
+          <div id="weatherContainer"></div>
+        </section>
+
         <div class="quick-actions-bar">
           <button type="button" class="btn btn-primary" id="dashQuickNoteBtn">✎ <span data-i18n="quickNoteBtn">इस दिन का नोट जोड़ें</span></button>
           <button type="button" class="btn" id="dashQuickShareBtn">▤ <span data-i18n="quickShareBtn">शेयर कार्ड बनाएँ</span></button>
@@ -156,7 +195,10 @@
         <p class="disclaimer-box" id="lahiriDisclaimer" data-i18n="lahiriNote"></p>
       </section>
 
-      <!-- ============ TAB 2: MUHURTA & SANSKAR GUIDE + 60-DAY VRAT RADAR ============ -->
+      <!-- ============ TAB: SHRI SADHANA (6 FULL MODULES) ============ -->
+      <section id="panel-sadhana" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-sadhana"></section>
+
+      <!-- ============ TAB 2: MUHURTA & SANSKAR GUIDE + 60-DAY VRAT RADAR + REMINDERS ============ -->
       <section id="panel-muhurta" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-muhurta">
         <div class="section-head" style="margin-top:0">
           <div>
@@ -189,6 +231,17 @@
         </div>
 
         <div class="radar-list" id="vratRadarList"></div>
+
+        <!-- CUSTOMIZABLE VRAT REMINDERS -->
+        <section id="remindersSection" style="margin-top:30px">
+          <div class="section-head">
+            <div>
+              <h3 data-u-i18n="remindersTitle">व्रत एवं पर्व अनुस्मारक</h3>
+              <p class="section-sub" data-u-i18n="remindersDesc"></p>
+            </div>
+          </div>
+          <div id="remindersContainer"></div>
+        </section>
       </section>
 
       <!-- ============ TAB 3: 1-TAP SANSKRIT SANKALPA GENERATOR ============ -->
@@ -490,10 +543,17 @@
 
   <!-- SCRIPTS (Classic defer for 100% offline / subpath reliability) -->
   <script defer src="./js/data.js"></script>
+  <script defer src="./js/sadhana-data.js"></script>
+  <script defer src="./js/grahan.js"></script>
   <script defer src="./js/astronomy.js"></script>
+  <script defer src="./js/reminders.js"></script>
+  <script defer src="./js/weather.js"></script>
   <script defer src="./js/sankalpa.js"></script>
   <script defer src="./js/db.js"></script>
+  <script defer src="./js/sadhana-db.js"></script>
   <script defer src="./js/sharecard.js"></script>
+  <script defer src="./js/panchang-upgrades-ui.js"></script>
+  <script defer src="./js/sadhana-ui.js"></script>
   <script defer src="./js/app.js"></script>
 </body>
 </html>
