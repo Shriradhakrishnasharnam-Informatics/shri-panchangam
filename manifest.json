@@ -1,0 +1,48 @@
+{
+  "id": "./",
+  "name": "Shri Panchangam | श्री पञ्चाङ्गम्",
+  "short_name": "श्री पञ्चाङ्गम्",
+  "description": "100% offline-first, ad-free Hindu Panchangam, Muhurta, Ekadashi & Classical Sanskrit Sankalpa PWA in Hindi, English & Sanskrit. A Shriradhakrishnasharnam Informatics Initiative.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8EE",
+  "theme_color": "#B73212",
+  "lang": "hi",
+  "categories": ["lifestyle", "education", "utilities"],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Daily Panchangam",
+      "short_name": "Panchang",
+      "url": "./#dashboard",
+      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Muhurta & Vrat Radar",
+      "short_name": "Vrat Radar",
+      "url": "./#muhurta",
+      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Sanskrit Sankalpa",
+      "short_name": "Sankalpa",
+      "url": "./#sankalpa",
+      "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

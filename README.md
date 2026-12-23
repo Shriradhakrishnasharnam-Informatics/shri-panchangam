@@ -1,13 +1,12 @@
 # श्री पञ्चाङ्गम् | Shri Panchangam
 
-**शुद्धं, सुलभं, अन्तर्जालरहितम् — Offline-First Hindu Panchangam, Muhurta & Sanskrit Sankalpa PWA**
+**शुद्धं, सुलभं, अन्तर्जालरहितम् — 100% Offline-First Hindu Panchangam, Muhurta & Classical Sanskrit Sankalpa PWA**
 
 [![Live App](https://img.shields.io/badge/Live_App-GitHub_Pages-D84315?style=for-the-badge)](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-FFB300?style=for-the-badge)](./LICENSE)
 [![Offline First](https://img.shields.io/badge/PWA-100%25_Offline-2E7D32?style=for-the-badge)](#privacy--offline-architecture)
 [![Languages](https://img.shields.io/badge/UI-हिन्दी_%7C_English_%7C_संस्कृतम्-6A1B9A?style=for-the-badge)](#trilingual-support)
 
-**Shri Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, traditional Muhurta guidance, Ekadashi/Vrat tracking, and 1-tap Classical Sanskrit Sankalpa generation. Built to run smoothly on everyday smartphones and tablets without requiring an internet connection or account sign-in.
+**Shri Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, traditional Muhurta guidance, Ekadashi/Vrat tracking, and 1-tap Classical Sanskrit Sankalpa generation. Built to run smoothly on smartphones and 12-inch tablets without requiring an internet connection or account sign-in.
 
 👉 **Launch Live App:** [https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
 
@@ -15,26 +14,27 @@
 
 ## Key Features
 
-* **Daily Panchangam Dashboard (आज का पञ्चाङ्गम्):**
-  * Offline astronomical calculation (Meeus solar/lunar algorithms with Lahiri Ayanamsa) for **Vara, Tithi (Paksha + end time), Nakshatra, Yoga, and Karana**.
-  * Local **Sunrise / Sunset**, **Rahu Kaal**, **Abhijit Muhurta**, and **Day/Night Choghadiya**.
-  * Default location set to **Varanasi (काशी)** with quick presets for major Indian cities and custom latitude/longitude support.
-* **Muhurta & Sanskar Guide (मुहूर्त एवं संस्कार):**
-  * Daily suitability checker and classical rules for **Kshaur Karma (क्षौर कर्म)**, **Vidyarambh (विद्यारम्भ)**, and **Vivah Muhurta (विवाह मुहूर्त)**.
-  * **60-Day Vrat Radar** highlighting upcoming **Ekadashi, Pradosh, Purnima, and Amavasya** dates.
-* **1-Tap Sanskrit Sankalpa Generator (सङ्कल्प-निर्माणम्):**
-  * Automatically fills today's *Samvat, Ayana, Ritu, Masa, Paksha, Tithi, Vara,* and *Nakshatra* into a grammatically structured Classical Sanskrit Sankalpa.
-  * Optional local-only fields for *Kshetra (City)*, *Gotra*, and *Name* with 1-tap Copy.
-* **1-Tap WhatsApp Share Card:**
-  * Generates a clean, high-resolution PNG card of today's Panchang directly on your device for sharing on WhatsApp, Telegram, or family groups.
-* **Accessible Reading Experience:**
-  * Clean Unicode Devanagari rendering (`Noto Serif Devanagari` & `Noto Sans Devanagari`), **Light & Dark modes**, and high-contrast legibility even in **Grayscale** reading mode.
+* **Daily Panchangam Dashboard (पञ्चाङ्गम्):**
+  * Offline astronomical calculations (**Jean Meeus** solar/lunar algorithms with **Lahiri / Chitra Paksha Ayanamsa**) for **Vara, Tithi (Paksha + end time + progress), Nakshatra (Pada + end time), Yoga, and Karana**.
+  * Local **Sunrise / Sunset**, **Day Length**, **Solar Noon**, **Brahma Muhurta**, **Rahu Kaal**, **Yamaganda**, **Gulika Kaal**, **Abhijit Muhurta**, and **Day/Night Choghadiya** with a live active-slot indicator.
+  * Defaults to **Varanasi (25.3176° N, 82.9739° E)** with 22 major Indian city presets plus custom latitude, longitude, and UTC timezone offset support.
+* **Muhurta & Sanskar Guide + 60-Day Vrat Radar (मुहूर्त व व्रत):**
+  * Searchable offline guide with dynamic daily suitability badges for **Kshaur Karma (क्षौर कर्म)**, **Vidyarambh (विद्यारम्भ)**, **Vivah Muhurta (विवाह मुहूर्त)**, plus *Griha Pravesh*, *Yatra / Dishashool*, and *Purchase / Vehicle*.
+  * **60-Day Vrat Radar** listing upcoming **Ekadashi, Pradosh, Purnima, and Amavasya** dates with filter chips and 1-tap jump-to-date or add-note actions.
+* **1-Tap Sanskrit Sankalpa Generator (सङ्कल्प):**
+  * Auto-fills today's *Vikram Samvat, Shaka Samvat, Samvatsara, Ayana, Ritu, Masa (Purnimanta/Amanta), Paksha, Tithi, Vara, Nakshatra, Yoga, Karana,* and *Sun/Moon Rashi* into a grammatically accurate Classical Sanskrit Sankalpa (Short or Detailed mode).
+  * Optional local-only fields for *Kshetra (City)*, *Gotra*, *Name*, suffix/gender agreement, and Puja/Vrat purpose, with a word-by-word breakdown, 1-tap Copy, Share, and Save to Notes.
+* **1-Tap WhatsApp Share Card (शेयर कार्ड):**
+  * High-resolution HTML5 `<canvas>` PNG generator (`1080×1350` Portrait 4:5 or `1080×1080` Square 1:1) with Golden Parchment and Deep Night themes, Download PNG, Copy Image, and Web Share API support.
+* **Personal Vrat & Sankalpa Notes + JSON Backup (नोट्स व डेटा):**
+  * Full CRUD stored strictly on-device in **IndexedDB (`SRK_Panchangam_DB`)**.
+  * 1-tap **Export JSON Backup** and **Import JSON Backup** with schema validation and safe merge.
 
 ---
 
 ## Trilingual Support
 
-Every label, heading, button, weekday, and month switches instantaneously via the top-bar selector (persisted locally):
+Every visible label, heading, button, tab, tooltip, toast, date, month, weekday, and Panchang term switches instantly via the top-bar selector (persisted in `localStorage`):
 
 * **हिन्दी (Hindi)**
 * **English**
@@ -44,16 +44,16 @@ Every label, heading, button, weekday, and month switches instantaneously via th
 
 ## Privacy & Offline Architecture
 
-* **Zero Ads & Zero Trackers:** No analytics scripts, no third-party ad networks, and no forced login walls.
-* **100% Local Storage:** Your personal Vrat notes, Sankalpa preferences, and city settings stay strictly on your device using **IndexedDB (`SRK_Panchangam_DB`)** and `localStorage`.
-* **Data Ownership:** Includes 1-tap **Export JSON Backup** and **Import JSON Backup**.
-* **Installable PWA:** Open the live link in Chrome, Edge, or Firefox and tap **Install App / Add to Home Screen** for full offline use.
+* **Zero Ads & Zero Trackers:** No analytics scripts, no third-party ad networks, and no login walls.
+* **100% Local Storage:** All preferences, city settings, Sankalpa fields, and personal notes stay strictly inside your browser (`localStorage` + `IndexedDB: SRK_Panchangam_DB`).
+* **Offline-First PWA:** Relative `./` asset paths for clean GitHub Pages subpath hosting, `manifest.json`, crisp SVG icon (`favicon.svg`), and a versioned Service Worker (`sw.js`).
+* **High Contrast & Accessibility:** Uses `Noto Serif Devanagari` and `Noto Sans Devanagari` with system Devanagari fallbacks, Light/Dark modes, and icon + text + border indicators legible even in **Grayscale** mode.
 
 ---
 
 ## Astronomical Calculation Note
 
-All Panchang timings are computed offline using standard astronomical approximations with **Lahiri (Chitra Paksha) Ayanamsa**. Minor variations of a few minutes may occur compared to regional printed Panchangs depending on local *Siddhanta* conventions, elevation, or horizon refraction. For major *Sanskaras*, always consult a qualified local *Acharya* or *Jyotishi*.
+All Panchang timings are computed offline on your device using Jean Meeus solar and lunar algorithms (Ch. 25 & Ch. 47) with **Lahiri (Chitra Paksha) Ayanamsa**. Minor differences of a few minutes may occur compared to printed regional Panchangs depending on local *Siddhanta* conventions, elevation, or horizon refraction. For major *Sanskaras* (such as *Vivah* lagna matching), always consult a qualified local *Acharya* or *Jyotishi*.
 
 ---
 
@@ -62,7 +62,16 @@ All Panchang timings are computed offline using standard astronomical approximat
 No build step or backend server is required:
 
 ```bash
-git clone [https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam.git](https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam.git)
+git clone https://github.com/Shriradhakrishnasharnam-Informatics/shri-panchangam.git
 cd shri-panchangam
 # Serve with any static server (e.g., Python)
 python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000` in your browser.
+
+---
+
+* **English:** A Shriradhakrishnasharnam Informatics Initiative
+* **हिन्दी:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम
+* **संस्कृतम्:** श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स इत्यस्य उपक्रमः
