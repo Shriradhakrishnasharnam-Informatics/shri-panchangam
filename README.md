@@ -7,7 +7,7 @@
 [![Offline First](https://img.shields.io/badge/PWA-100%25_Offline-2E7D32?style=for-the-badge)](#privacy--offline-architecture)
 [![Languages](https://img.shields.io/badge/UI-हिन्दी_%7C_English_%7C_संस्कृतम्-6A1B9A?style=for-the-badge)](#trilingual-support)
 
-**Shri Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shri Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on smartphones and 12-inch tablets without requiring an account sign-in.
+**Shri Panchangam** is a fast, ad-free, privacy-respecting Progressive Web App (PWA) for daily Hindu Panchang calculations, **Shri Sadhana** practice, Shastric Muhurta guidance, eclipse tracking, Vrat reminders, Classical Sanskrit Sankalpa generation, and opt-in weather & earthquake awareness. Built to run smoothly on Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud without requiring an account sign-in.
 
 👉 **Launch Live App:** [https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/](https://shriradhakrishnasharnam-informatics.github.io/shri-panchangam/)
 
@@ -75,7 +75,7 @@ Every visible label, rule, badge, button, tab, date, month, weekday, and toast s
 * **Zero Ads & Zero Trackers:** No analytics scripts, no ad networks, and no login walls.
 * **100% Local Data:** Stored in `localStorage`, `SRK_Panchangam_DB`, and `SRK_Sadhana_DB` (IndexedDB). External network calls occur **only** if the user explicitly opts into Live Weather & Earthquake Alerts.
 * **Offline-First PWA:** Relative `./` asset paths, `manifest.json`, crisp saffron-vermilion **श्री** `favicon.svg`, and versioned Service Worker (`sw.js` `v2.0.0`) using Cache-First for app shell assets and Network-First with cache fallback for live weather/earthquake endpoints.
-* **Accessible Design:** `Noto Serif Devanagari` and `Noto Sans Devanagari` fonts, Light/Dark modes, and strict icon + text + border high-contrast legibility even in **Grayscale** mode across mobile and 12-inch tablets.
+* **Accessible Design:** `Noto Serif Devanagari` and `Noto Sans Devanagari` fonts, Light/Dark modes, and strict icon + text + border high-contrast legibility even in **Grayscale** mode across Smartphone, Tablet, Chromebook, Googlebook, Laptop, Desktop & Cloud.
 
 ---
 
